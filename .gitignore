@@ -1,0 +1,12 @@
+.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+*.log
+.humansim_arm_*.json
+humansim_bench_dryrun.json
+dist/
+build/
+*.egg-info/
