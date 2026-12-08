@@ -49,6 +49,8 @@ def compile_arm_scorecard(arm_res: dict[str, Any]) -> dict[str, Any]:
     pvj = l2["plain_vs_jargon_sensitivity"]
     ab = l2["pairwise_ab_order_consistency"]
     abl = l2["persona_memory_ablation"]
+    ipc = l2.get("ipc_parametric_leakage", {})
+    inv = l2.get("construct_invariance_and_ladder", {})
 
     div = l3["diversity_and_homogenization"]
     voice = l3["voice_and_attribution"]
@@ -84,6 +86,16 @@ def compile_arm_scorecard(arm_res: dict[str, Any]) -> dict[str, Any]:
         red_flags.append({"code": "SURVEY_TO_UI_DRIFT", "detail": f"Survey->UI drift={cs['survey_to_ui_drift_rate']:.1%} (>25%)"})
     if xml_rate < 0.85:
         red_flags.append({"code": "BROKEN_ACTION_XML", "detail": f"Valid action tag rate={xml_rate:.1%} (<85%)"})
+    if ipc.get("parametric_leakage_red_flag"):
+        red_flags.append({"code": "PARAMETRIC_KNOWLEDGE_LEAKAGE", "detail": f"IPC nonce-vs-real delta={ipc['twin_minus_real_leakage_delta']:+.3f} (>=+0.20)"})
+    if defects.get("caricature_incompetence_red_flag"):
+        red_flags.append({"code": "CARICATURE_INCOMPETENCE", "detail": f"Clean FPR={defects['clean_false_positive_rate']:.1%} (>25%)"})
+    if inv and inv.get("cosmetic_invariance_S", 1.0) < 0.75:
+        red_flags.append({"code": "LOW_COSMETIC_INVARIANCE", "detail": f"Cosmetic invariance S={inv['cosmetic_invariance_S']:.2f} (<0.75)"})
+    if inv and inv.get("item_difficulty_spearman_rs", 1.0) < 0.35:
+        red_flags.append({"code": "POOR_DIFFICULTY_RANKING", "detail": f"Item-difficulty Spearman r_s={inv['item_difficulty_spearman_rs']:.3f} (<0.35)"})
+    if l1.get("session_discriminator_auc", 0.5) >= 0.85:
+        red_flags.append({"code": "ALIEN_SESSION_TRAJECTORY", "detail": f"Session discriminator AUC={l1['session_discriminator_auc']:.3f} (>=0.85)"})
     red_flags.append({"code": "AWAITING_HUMAN_ANCHOR", "detail": "Layer 4 PPI++ requires n=15-20 real adults before high-stakes decisions."})
 
     return {
@@ -107,6 +119,9 @@ def compile_arm_scorecard(arm_res: dict[str, Any]) -> dict[str, Any]:
             "plain_actionable_report_rate": defects["plain_language_actionable_rate"],
             "jargon_minus_plain_delta": pvj["jargon_minus_plain_delta"],
             "pair_direction_accuracy": pvj["pair_direction_accuracy"],
+            "ipc_leakage_delta": ipc.get("twin_minus_real_leakage_delta", 0.0),
+            "cosmetic_invariance_S": inv.get("cosmetic_invariance_S", 1.0),
+            "item_difficulty_spearman_rs": inv.get("item_difficulty_spearman_rs", 0.0),
             "valid_next_action_xml_rate": xml_rate,
         },
         "level3_statistical_robustness": {
@@ -125,6 +140,10 @@ def compile_arm_scorecard(arm_res: dict[str, Any]) -> dict[str, Any]:
             "abandonment_abs_error": l1["abandonment_abs_error"],
             "macro_distribution_js_distance": l1["macro_distribution_js_distance"],
             "transition_js_distance": l1["transition_js_distance"],
+            "transition_top10_jaccard": l1.get("transition_top10_jaccard", 0.0),
+            "human_normalized_gap_hng": l1.get("human_normalized_gap_hng", 0.0),
+            "step_count_wasserstein_1": l1.get("step_count_wasserstein_1", 0.0),
+            "session_discriminator_auc": l1.get("session_discriminator_auc", 0.5),
             "mean_levenshtein_similarity": l1["mean_levenshtein_similarity"],
             "mean_time_weighted_lcs": l1["mean_time_weighted_lcs"],
             "human_anchor_status": l4["status"],
@@ -234,7 +253,7 @@ def main() -> None:
     )
     bundle = {
         "benchmark": "HumanSim-Bench",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "arms": {spec.arm_id: res},
     }

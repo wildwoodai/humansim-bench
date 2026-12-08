@@ -1,6 +1,6 @@
 [project]
 name = "humansim-bench"
-version = "1.0.0"
+version = "1.1.0"
 description = "HumanSim-Bench: A 4-layer, zero-circular-judge evaluation benchmark for simulated human app user models (Distributional NLL, Visual Funnels, UI Perturbations, WiserUI CA, Vendi/OmniBehavior, Cross-Surface Drift, and PPI++ Human Calibration)."
 readme = "README.md"
 license = { text = "MIT" }

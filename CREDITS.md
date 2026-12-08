@@ -36,3 +36,15 @@
 - **David Broska, Michael Howes & Austin van Loon** — *The Mixed Subjects Design* (*Sociological Methods & Research*, 2025).
 - **Krsteski et al.** — *Valid Survey Simulations with Limited Human Data* (ACL 2026, arXiv:2510.11408): 60–80% human budget allocation to held-out rectification.
 - **Tigre & Souto** — *When Can You Trust Your Synthetic Users?* (arXiv:2609.13148): Operational `Trust / Correct / Walk Away` gates and MNAR dropout auditing.
+- **Ian Arawjo** (arXiv:2609.35815), **Huang, Wu & Wang** (arXiv:2502.17773), and **Misra** (arXiv:2512.01107): Establish our $\rho_P^2 \ge 0.40$ & $N_{\text{lab}} \ge 15$ calibration floor, uncalibrated **Effective Human Sample Size ceiling ($\hat{\kappa}$)**, and high-IRR LLM-judge Type I error warnings.
+
+## 7. `HumanSim-Bench v1.1` Wave 1–5 Extensions (Leakage, Trajectory Fidelity, Invariance & Dispersion)
+- **Lee et al.** — *Impostor-Paired Contrast (`IPC`)* (arXiv:2610.39939): Tests parametric knowledge leakage across real obscure technical jargon (`Webhook`, `JSON`, `2FA TOTP`) vs. morphologically matched fabricated nonce twins (`Webhusk`, `JRON`, `2FA TOPT`).
+- **Krisztian Balog & Nolwenn Bakken** — *Cognitively-Bounded User Simulators (`CBUS`)* (arXiv:2608.30033) & **Tiancheng Hu & Paul Röttger** — *SimBench* (arXiv:2510.17516): Paradox of Model Scaling, bounded working-memory propositions, and **Item-Difficulty Spearman Rank Correlation ($r_s$)**.
+- **Microsoft Research (`COGENT`)** (arXiv:2611.31559) & **Ruican Zhong et al.** (CHI 2026): **Human-Normalized Gap (`HNG`)** trajectory distance and bounded perception/memory architectures.
+- **Chen et al.** (arXiv:2608.24419) & **Ren et al.** (*Neutrality Gap*, arXiv:2609.35036; **Gupta et al.**, 2023): **Construct-Preserving Cosmetic Invariance (`S`)** vs. **Construct Sensitivity (`R`)** and `Clean FPR > 25%` caricatured-incompetence diagnostics.
+- **Movin et al.** — *Same Outcomes, Different Journeys* (arXiv:2604.07929): **Transition Top-k Jaccard** and **Step-Count Wasserstein-1 ($W_1$)** catching alien navigation hidden beneath matched success rates.
+- **Maiorano** — *Proxy-Validated UX Micro-Simulations* (arXiv:2608.13563): **Weighted-Jaccard with bootstrap 95% CIs** replacing misleading unweighted top-k Jaccard.
+- **Lukauskas & Šarkauskaitė** (arXiv:2608.14606) & **Suchecki & Florès** (arXiv:2611.27449): Leave-One-Out **Session Discriminator ROC-AUC** and psychometric over-determination audits.
+- **Namazova et al.** (arXiv:2508.07887) & **Ziaei** (arXiv:2609.25760): Predictive-vs-generative schism (*Centaur* open-loop rollouts) and **Dispersion Retention ($\sigma_r$)** collapse under SFT/DPO/GRPO.
+- **Kang et al.** (*Tandem Models*, arXiv:2609.22607), **Armstrong & Mindermann** (2017), and **Skalse & Abate** (2024): Structural roadmap for bounded-rationality simulation without IRL non-identifiability or consensus collapse.
