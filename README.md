@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](./pyproject.toml)
-[![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v2-green)](https://github.com/wildwoodai/customer-simulator-vlm)
+[![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v3%2Fv4%20LoRA%20Soup-green)](https://github.com/wildwoodai/customer-simulator-vlm)
 
 **An open-source, 4-layer benchmark for testing whether an AI model truly behaves like an everyday human app user — without ever letting an AI grade its own homework.**
 
@@ -50,23 +50,36 @@ Reference scores across all 7 iterations of our companion project [**`customer-s
 | **V4 Prompt Baseline** *(untuned `Qwen2.5-VL-7B`)* | `7.22` | `67%` *(F1 0.73)* | `+0.40` *(Good)* | `4%` vs `17%` *(Inverted)* | `100%` | ✅ `0%` | ✅ `0` | `0.555` |
 | **`CustomerVLM-v1` (Raw)** *(text-only train)* | `6.40` | `33%` *(F1 0.36)* | `+0.28` *(Modest)* | `13%` vs `4%` | ❌ `75.5%` | ✅ `0%` | ❌ 3 narrator leaks | `0.569` |
 | **`CustomerVLM-v1` + SITAlign** | `6.40` | `33%` *(F1 0.40)* | `+0.08` *(Weak)* | `8%` vs `4%` | `96.1%` | ✅ `0%` | ❌ Arabic + narrator | `0.597` |
-| **`CustomerVLM-v2` (Raw)** *(multimodal train)* | **`5.45` (#1)** | **`83%` (F1 `0.77` #1)** | `+0.43` *(Good)* | `13%` vs `4%` | `97.9%` | `4.2%` | ✅ `0` | `0.583` |
-| **`CustomerVLM-v2` + SITAlign** *(Recommended)* | **`5.45` (#1)** | **`83%`** *(F1 `0.71`)* | **`+0.54` (#1)** | **`17%` vs `4%` (#1)** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | **`0.639` (#1)** |
+| **`CustomerVLM-v2` (Raw)** *(multimodal train)* | `5.45` | `83%` *(F1 `0.77`)* | `+0.43` *(Good)* | `13%` vs `4%` | `97.9%` | `4.2%` | ✅ `0` | `0.583` |
+| **`CustomerVLM-v2` + SITAlign** *(fused 4-bit)* | `5.45` | `83%` *(F1 `0.71`)* | `+0.54` | `17%` vs `4%` | `100%` | ✅ `0%` | ✅ `0` | `0.639` |
+| **`CustomerVLM-v3.9b` QR-SVD Soup** *(lossless 154 MB LoRA)* | **`4.83` (#1)** | **`83%/0%` (F1 `0.91`)** | `+0.58` | ✅ `0` Red Flags | **`100%`** | **✅ `0%`** | **✅ `0`** | `0.569` |
+| **`CustomerVLM-v3.15e` QR-SVD Soup** *(lossless 154 MB LoRA)* | `4.95` | **`100%/0%` (F1 `1.00` #1)** | `+0.45` | ✅ `0` Red Flags | **`100%`** | **✅ `0%`** | **✅ `0`** | `0.528` |
+| **`CustomerVLM-v4.2` Grand Soup** *(Recommended, lossless 154 MB LoRA)* | **`4.88`** | `67%/0%` *(F1 `0.80`, `0%` Clean FPR)* | **`+0.88` (#1)** | **✅ `0` Red Flags** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | `0.569` |
 
-*Want the Antigravity plugin and downloadable `CustomerVLM-v2` weights (`4.5 GB`, 4-bit MLX)? See [`wildwoodai/customer-simulator-vlm`](https://github.com/wildwoodai/customer-simulator-vlm).*
+*Want the Antigravity plugin and lossless `154 MB` rank-32 LoRA adapter? See [`wildwoodai/customer-simulator-vlm`](https://github.com/wildwoodai/customer-simulator-vlm).*
 
 ### `v1.1` Deep Diagnostics: Trajectory Fidelity, Parametric Leakage & Cosmetic Invariance
 
-Full raw JSON: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_bench_v1_1_probes.json)
+Full raw JSONs: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_bench_v1_1_probes.json) · [`results/humansim_bench_v3_9b_soup.json`](./results/humansim_bench_v3_9b_soup.json) · [`results/humansim_bench_v3_13b_soup.json`](./results/humansim_bench_v3_13b_soup.json) · [`results/humansim_bench_v3_15e_soup.json`](./results/humansim_bench_v3_15e_soup.json) · [`results/humansim_bench_v4_2_champion.json`](./results/humansim_bench_v4_2_champion.json)
 
-| Simulator Version | Journey Gap (`HNG`, `~1.0` = human) | Top-10 Transition Overlap *(↑)* | Session Discriminator AUC *(`0.50` = human-like)* | Difficulty Rank $r_s$ *(↑)* | IPC Real-vs-Nonce Leakage Δ *(`<=0` = no leak)* | Cosmetic Invariance `S` *(`1.0` = best)* |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Early V1.0** *(prompt only)* | `1.11` | `0.176` | `0.705` | `+0.186` | — | — |
-| **Early V2.0** *(prompt only)* | `1.07` | `0.250` | `0.756` | **`+0.703` (#1)** | — | — |
-| **V4 Prompt Baseline** *(untuned)* | `1.06` | `0.250` | `0.564` | `+0.434` | ✅ `+0.000` | `0.50` |
-| **`CustomerVLM-v1` + SITAlign** | `1.15` | `0.333` | ❌ `0.795` *(alien)* | ❌ `-0.064` | `-0.267` *(missed twins)* | ❌ `0.00` |
-| **`CustomerVLM-v2` (Raw)** | `1.01` | `0.429` | `0.538` | `+0.426` | — | — |
-| **`CustomerVLM-v2` + SITAlign** | **`0.98` (#1)** | **`0.538` (#1)** | **`0.494` (#1)** | `+0.348` | **✅ `-0.100`** *(0.73 real)* | `0.50` |
+| Simulator Version | Technical Red Flags *(0 = best)* | Journey Gap (`HNG`, `~1.0` = human) | Top-10 Transition Overlap *(↑)* | Session Discriminator AUC *(`0.50` = human-like)* | Difficulty Rank $r_s$ *(↑)* | IPC Real-vs-Nonce Leakage Δ *(`<=0` = no leak)* | Cosmetic Invariance `S` *(`1.0` = best)* | Survey→UI Drift *(↓)* |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Early V1.0** *(prompt only)* | `4` | `1.11` | `0.176` | `0.705` | `+0.186` | — | — | `25.0%` |
+| **Early V2.0** *(prompt only)* | `3` | `1.07` | `0.250` | `0.756` | `+0.703` | — | — | `12.5%` |
+| **V4 Prompt Baseline** *(untuned)* | `2` | `1.06` | `0.250` | `0.564` | `+0.434` | ✅ `+0.000` | `0.50` | `0.0%` |
+| **`CustomerVLM-v1` + SITAlign** | `4` | `1.15` | `0.333` | ❌ `0.795` *(alien)* | ❌ `-0.064` | `-0.267` *(missed twins)* | ❌ `0.00` | `20.0%` |
+| **`CustomerVLM-v2` + SITAlign** *(fused 4-bit)* | `3` | **`0.98`** | **`0.538`** | **`0.494`** | `+0.348` | ✅ `-0.100` *(0.73 real)* | `0.50` | `50.0%` |
+| **`CustomerVLM-v3.9b` QR-SVD Soup** *(lossless LoRA)* | **✅ `0`** | `1.09` | `0.250` | `0.763` | `+0.790` | **✅ `-0.117`** *(0.90 real)* | **✅ `1.00`** | **✅ `10.0%`** |
+| **`CustomerVLM-v3.13b` QR-SVD Soup** *(lossless LoRA)* | **✅ `0`** | `1.10` | `0.333` | **✅ `0.526`** | **✅ `+0.893` (#1)** | **✅ `-0.250`** *(0.93 real)* | **✅ `1.00`** | `20.0%` |
+| **`CustomerVLM-v3.15e` QR-SVD Soup** *(lossless LoRA)* | **✅ `0`** | `1.10` | **✅ `0.538` (#1)** | **✅ `0.583`** | `+0.713` | ✅ `+0.033` *(0.93 real)* | **✅ `1.00`** | **✅ `10.0%`** |
+| **`CustomerVLM-v4.2` Grand Soup** *(Recommended)* | **✅ `0`** | `1.09` | `0.429` | `0.686` | **✅ `+0.844`** | **✅ `-0.133`** *(0.90 real)* | **✅ `1.00`** | **✅ `10.0%`** |
+
+### Key Scientific Findings Uncovered by `HumanSim-Bench v1.1`
+
+1. **Double 4-Bit Re-Quantization Penalty (`+0.614` PPL):** Fusing a LoRA adapter back into a 4-bit quantized base model and re-quantizing (`--export-quantize`) degraded unseen human perplexity by `+0.614` compared to serving the exact `154 MB` rank-32 `float16` LoRA adapter directly on base `Qwen2.5-VL-7B-Instruct-4bit`.
+2. **Exact QR-SVD LoRA Model Soups (`train/lora_soup.py`):** Computing exact weight-space convex combinations $\Delta W_{\text{soup}} = \sum_k w_k (\text{scale}_k A_k B_k)$ via thin-QR + small SVD retains **`99.997%–99.9999%`** spectral energy across all 196 layers, lowers OOD human perplexity via NLL convexity (`6.01 → 4.83–4.88`), and eliminated all technical red flags (`3 → 0`) while jumping `Cosmetic Invariance S` (`0.50 → 1.00`), `Difficulty Spearman r_s` (`+0.348 → +0.844–+0.893`), `Jargon − Plain Δ` (`+0.54 → +0.875`, `0.000` plain friction), `Clean FPR` (`75% → 0%`), and `Survey→UI Drift` (`50% → 10%`).
+3. **Pure Cosine SFT vs. Stage-2 VLM DPO:** Direct preference optimization on multimodal screenshots sharpened mode collapse and inflated clean-screen false positives (`50–75%`), whereas balanced pure cosine-decay SFT (`44–48%` clean visual screens + `30–35%` Psych-101/WildChat natural-language anchors) achieved `0%` Clean FPR and `1.00` Cosmetic Invariance.
+4. **Persona-Anxiety Shortcut & Opener-Token Collision:** Conditioning older cautious personas heavily on trap screens caused `"Oh "` opener-token collision that triggered false panic on plain screens — fixed via balanced clean/trap persona exposure and disjoint clean-vs-trap opener gates.
 
 ---
 
