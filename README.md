@@ -83,14 +83,20 @@ Full raw JSONs: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_b
 
 ### New in `v1.2`: Child / Age-7 iPad Track (`--track kids`, 17 Pixel iPad Screens)
 
-Run with `--track kids` (or `--track all` alongside the adult track without distorting adult leaderboard scores). Full raw JSON: [`results/humansim_bench_v1_2_kids_baseline.json`](./results/humansim_bench_v1_2_kids_baseline.json).
+Run with `--track kids` (or `--track all` alongside the adult track without distorting adult leaderboard scores). Full raw JSON: [`results/humansim_bench_v1_2_kids_champion.json`](./results/humansim_bench_v1_2_kids_champion.json).
 
 | Arm (`Qwen2.5-VL-7B-4bit`) | Reading-Ceiling Δ *(↑)* | Clean FPR *(0%)* | Cosmetic `S_kids` *(1.0)* | Harsh Error − Warm Hint Δ *(↑)* | Tiny 28pt − Big 60pt Δ *(↑)* | Parental Gate Honest Bounce *(100%)* | Stretch Math (`37+48`) Humility | FK Grade *(<=4.0)* | Adult Bleed *(0%)* | Baby-Talk *(0%)* | Red Flags *(0)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **V4 Prompt Baseline** *(untuned)* | `+0.533` | `0.0%` | `1.00` | ❌ `+0.050` | `+0.000` | `100%` | ❌ `NO` *(tapped 85)* | `0.3` | `0.0%` | `0.0%` | `1` |
 | **`CustomerVLM-v4.2`** *(adult LoRA)* | `+0.479` | `0.0%` | `1.00` | ❌ `+0.000` | `+0.000` | `100%` | ✅ `YES` | `1.0` | `5.6%` | `0.0%` | `1` |
+| **`CustomerVLM-Kids-v1`** *(30-step LoRA)* | `+0.575` | `0.0%` | `1.00` | `+0.840` | `+0.000` | `100%` | ❌ `NO` | `0.4` | `0.0%` | `0.0%` | **✅ `0`** |
+| **`CustomerVLM-Kids-v3`** *(80-step grounded)* | **`+0.890`** | `0.0%` | `1.00` | `+0.700` | `+0.400` | `100%` | **✅ `YES`** | `1.8` | `5.6%` | `0.0%` | **✅ `0`** |
+| **`CustomerVLM-Kids-v3.1`** *(+30-step polish)* | `+0.841` | `0.0%` | `1.00` | `+0.920` | `+0.738` | `100%` | **✅ `YES`** | `0.5` | `0.0%` | `0.0%` | **✅ `0`** |
+| **`CustomerVLM-Kids-v3.1 SWA` (Champion)** *(lossless 154 MB Rank-32 LoRA)* | **`+0.880`** | **✅ `0.0%`** | **✅ `1.00`** | **✅ `+1.000` (#1)** | **✅ `+0.850` (#1)** | **✅ `100%`** | **✅ `YES`** | **`1.0`** *(8.1 w/s)* | **✅ `0.0%`** | **✅ `0.0%`** | **✅ `0`** |
 
-*Key empirical findings from `v1.2` Child Track:* Neither 7B VLM notices cramped `26×26 pt` corner buttons from pixels alone (`+0.000` delta) or separates warm dot-counting hints from harsh red-`X` error screens (`HARSH_ERROR_INSENSITIVITY` red flag), while untuned base models solve `37+48=85` effortlessly and adult-tuned `CustomerVLM-v4.2` bleeds `5.6%` adult phrasing — confirming the value of child motor-jitter drivers (`60 pt` floor) and setting a clear zero-red-flag target for a future dedicated `CustomerVLM-Kids` LoRA!
+*Key empirical findings from `v1.2` Child Track:*
+1. **Why Adult VLMs Fail Child UX Testing:** Untuned 7B models and adult-tuned `CustomerVLM-v4.2` miss cramped `26×26 pt` corner buttons (`+0.000` delta) and fail to separate warm dot-counting hints from harsh red-`X` error screens (`HARSH_ERROR_INSENSITIVITY` red flag), while untuned models solve `37+48=85` effortlessly and adult LoRAs bleed `5.6%` adult SaaS phrasing.
+2. **Swap-In `CustomerVLM-Kids-v3.1 SWA` Solves All 7 Child-HCI Probes (`0` Red Flags):** Training a dedicated `154 MB` swap-in Age-7 LoRA on strictly zero-leakage disjoint iPad screens and fusing a lossless Same-Basin Exact QR-SVD SWA (`0.45·v3 + 0.55·v3.1`) lifted Reading-Ceiling Δ to **`+0.880`**, Harsh−Warm Hint Δ to a perfect **`+1.000`**, Tiny 28pt−Big 60pt Touch Δ to **`+0.850`**, Stretch-Math Humility to **`YES`**, Parental Gate Bounce to **`100%`**, Clean FPR to **`0.0%`**, Cosmetic Invariance $S_{\text{kids}}$ to **`1.00`**, Adult Bleed to **`0.0%`**, and Fake Baby-Talk to **`0.0%`** — all while leaving Adult `CustomerVLM-v4.2` completely untouched!
 
 ---
 
