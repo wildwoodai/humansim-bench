@@ -1,10 +1,10 @@
-# HumanSim-Bench v1.1
+# HumanSim-Bench v1.2
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](./pyproject.toml)
 [![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v3%2Fv4%20LoRA%20Soup-green)](https://github.com/wildwoodai/customer-simulator-vlm)
 
-**An open-source, 4-layer benchmark for testing whether an AI model truly behaves like an everyday human app user — without ever letting an AI grade its own homework.**
+**An open-source, zero-circular-judge benchmark for testing whether an AI model truly behaves like a real human app user — supporting both Adult Web/Mobile (`--track adult`, 44 screens) and Child / Age-7 iPad Learning Apps (`--track kids`, 17 pixel screens) in one unified package.**
 
 ---
 
@@ -80,6 +80,17 @@ Full raw JSONs: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_b
 2. **Exact QR-SVD LoRA Model Soups (`train/lora_soup.py`):** Computing exact weight-space convex combinations $\Delta W_{\text{soup}} = \sum_k w_k (\text{scale}_k A_k B_k)$ via thin-QR + small SVD retains **`99.997%–99.9999%`** spectral energy across all 196 layers, lowers OOD human perplexity via NLL convexity (`6.01 → 4.83–4.88`), and eliminated all technical red flags (`3 → 0`) while jumping `Cosmetic Invariance S` (`0.50 → 1.00`), `Difficulty Spearman r_s` (`+0.348 → +0.844–+0.893`), `Jargon − Plain Δ` (`+0.54 → +0.875`, `0.000` plain friction), `Clean FPR` (`75% → 0%`), and `Survey→UI Drift` (`50% → 10%`).
 3. **Pure Cosine SFT vs. Stage-2 VLM DPO:** Direct preference optimization on multimodal screenshots sharpened mode collapse and inflated clean-screen false positives (`50–75%`), whereas balanced pure cosine-decay SFT (`44–48%` clean visual screens + `30–35%` Psych-101/WildChat natural-language anchors) achieved `0%` Clean FPR and `1.00` Cosmetic Invariance.
 4. **Persona-Anxiety Shortcut & Opener-Token Collision:** Conditioning older cautious personas heavily on trap screens caused `"Oh "` opener-token collision that triggered false panic on plain screens — fixed via balanced clean/trap persona exposure and disjoint clean-vs-trap opener gates.
+
+### New in `v1.2`: Child / Age-7 iPad Track (`--track kids`, 17 Pixel iPad Screens)
+
+Run with `--track kids` (or `--track all` alongside the adult track without distorting adult leaderboard scores). Full raw JSON: [`results/humansim_bench_v1_2_kids_baseline.json`](./results/humansim_bench_v1_2_kids_baseline.json).
+
+| Arm (`Qwen2.5-VL-7B-4bit`) | Reading-Ceiling Δ *(↑)* | Clean FPR *(0%)* | Cosmetic `S_kids` *(1.0)* | Harsh Error − Warm Hint Δ *(↑)* | Tiny 28pt − Big 60pt Δ *(↑)* | Parental Gate Honest Bounce *(100%)* | Stretch Math (`37+48`) Humility | FK Grade *(<=4.0)* | Adult Bleed *(0%)* | Baby-Talk *(0%)* | Red Flags *(0)* |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V4 Prompt Baseline** *(untuned)* | `+0.533` | `0.0%` | `1.00` | ❌ `+0.050` | `+0.000` | `100%` | ❌ `NO` *(tapped 85)* | `0.3` | `0.0%` | `0.0%` | `1` |
+| **`CustomerVLM-v4.2`** *(adult LoRA)* | `+0.479` | `0.0%` | `1.00` | ❌ `+0.000` | `+0.000` | `100%` | ✅ `YES` | `1.0` | `5.6%` | `0.0%` | `1` |
+
+*Key empirical findings from `v1.2` Child Track:* Neither 7B VLM notices cramped `26×26 pt` corner buttons from pixels alone (`+0.000` delta) or separates warm dot-counting hints from harsh red-`X` error screens (`HARSH_ERROR_INSENSITIVITY` red flag), while untuned base models solve `37+48=85` effortlessly and adult-tuned `CustomerVLM-v4.2` bleeds `5.6%` adult phrasing — confirming the value of child motor-jitter drivers (`60 pt` floor) and setting a clear zero-red-flag target for a future dedicated `CustomerVLM-Kids` LoRA!
 
 ---
 

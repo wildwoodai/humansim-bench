@@ -24,7 +24,9 @@ from pathlib import Path
 from typing import Any
 
 from .adapters import ArmSpec, SimulatorArm
+from .kids_fixtures import ensure_kids_fixtures
 from .ppi_calibration import run_layer4_readiness_check
+from .suite_kids import run_kids_suite
 from .suite_likelihood import run_likelihood_suite
 from .suite_perturbations import run_perturbations_suite
 from .suite_telemetry import run_telemetry_suite
@@ -160,25 +162,34 @@ def run_arm(
     valid_dir: Path | None = None,
     telemetry_file: str | None = None,
     quick: bool = False,
+    track: str = "adult",
 ) -> dict[str, Any]:
     t_start = time.perf_counter()
-    fixtures = ensure_all_fixtures(force=False)
+    run_adult = track in ("adult", "all")
+    run_kids = track in ("kids", "all")
+    fixtures = ensure_all_fixtures(force=False) if run_adult else {}
+    kids_fixtures = ensure_kids_fixtures(force=False) if run_kids else {}
     arm = SimulatorArm(spec, dry_run=dry_run)
 
-    print(f"\n[{spec.arm_id}] Starting HumanSim-Bench: {spec.label}", flush=True)
-    lik = run_likelihood_suite(
-        arm,
-        valid_dir=valid_dir,
-        max_psych=15 if quick else 35,
-        max_wildchat=15 if quick else 35,
-        max_dpo_wildchat=12 if quick else 25,
-        n_gen_ppl=4 if quick else 8,
-    )
-    l1 = run_telemetry_suite(arm, fixtures, telemetry_file=telemetry_file, max_steps_per_funnel=3)
-    l2 = run_perturbations_suite(arm, fixtures)
-    l3 = run_variance_and_cross_surface_suite(arm, fixtures, seeds_per_persona=2 if quick else 4)
+    print(f"\n[{spec.arm_id}] Starting HumanSim-Bench v1.2 (track={track}): {spec.label}", flush=True)
+    lik = l1 = l2 = l3 = None
+    if run_adult:
+        lik = run_likelihood_suite(
+            arm,
+            valid_dir=valid_dir,
+            max_psych=15 if quick else 35,
+            max_wildchat=15 if quick else 35,
+            max_dpo_wildchat=12 if quick else 25,
+            n_gen_ppl=4 if quick else 8,
+        )
+        l1 = run_telemetry_suite(arm, fixtures, telemetry_file=telemetry_file, max_steps_per_funnel=3)
+        l2 = run_perturbations_suite(arm, fixtures)
+        l3 = run_variance_and_cross_surface_suite(arm, fixtures, seeds_per_persona=2 if quick else 4)
+
+    kids_res = run_kids_suite(arm, kids_fixtures) if run_kids else None
 
     arm_res: dict[str, Any] = {
+        "track": track,
         "arm_spec": {
             "arm_id": spec.arm_id,
             "label": spec.label,
@@ -192,19 +203,28 @@ def run_arm(
             "total_generations": arm.total_generations,
             "total_elapsed_sec": round(time.perf_counter() - t_start, 1),
         },
-        "likelihood_distributional": lik,
-        "layer1_telemetry": l1,
-        "layer2_perturbations": l2,
-        "layer3_variance_cross_surface": l3,
     }
-    arm_res["layer4_human_anchor"] = run_layer4_readiness_check(arm_res)
-    arm_res["scorecard"] = compile_arm_scorecard(arm_res)
+    if run_adult:
+        arm_res["likelihood_distributional"] = lik
+        arm_res["layer1_telemetry"] = l1
+        arm_res["layer2_perturbations"] = l2
+        arm_res["layer3_variance_cross_surface"] = l3
+        arm_res["layer4_human_anchor"] = run_layer4_readiness_check(arm_res)
+        arm_res["scorecard"] = compile_arm_scorecard(arm_res)
+    if run_kids and kids_res is not None:
+        arm_res["kids_age7_ipad"] = kids_res
     arm.unload()
     return arm_res
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run HumanSim-Bench against any VLM user simulator")
+    parser = argparse.ArgumentParser(description="Run HumanSim-Bench v1.2 against any VLM user simulator")
+    parser.add_argument(
+        "--track",
+        choices=["adult", "kids", "all"],
+        default="adult",
+        help="Evaluation track: 'adult' (default 44-screen web/mobile), 'kids' (Age-7 iPad track), or 'all' (both).",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Fast zero-GPU dry run verifying the entire pipeline")
     parser.add_argument("--mlx-model", default=None, help="Local Apple Silicon MLX model path or Hugging Face ID")
     parser.add_argument("--openai-base-url", default=None, help="OpenAI-compatible Vision HTTP API base URL (e.g. Ollama, vLLM, OpenAI)")
@@ -250,18 +270,23 @@ def main() -> None:
         valid_dir=Path(args.valid_dir) if args.valid_dir else None,
         telemetry_file=args.telemetry_file,
         quick=args.quick,
+        track=args.track,
     )
     bundle = {
         "benchmark": "HumanSim-Bench",
-        "version": "1.1.0",
+        "version": "1.2.0",
+        "track": args.track,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "arms": {spec.arm_id: res},
     }
     out_p = Path(args.output)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(bundle, indent=2), encoding="utf-8")
-    print(json.dumps(res["scorecard"], indent=2))
-    print(f"\nSaved HumanSim-Bench report to: {out_p}")
+    if "scorecard" in res:
+        print(json.dumps(res["scorecard"], indent=2))
+    if "kids_age7_ipad" in res:
+        print(json.dumps(res["kids_age7_ipad"]["scorecard"], indent=2))
+    print(f"\nSaved HumanSim-Bench v1.2 report to: {out_p}")
 
 
 if __name__ == "__main__":

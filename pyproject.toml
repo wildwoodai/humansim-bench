@@ -1,7 +1,7 @@
 [project]
 name = "humansim-bench"
-version = "1.1.0"
-description = "HumanSim-Bench: A 4-layer, zero-circular-judge evaluation benchmark for simulated human app user models (Distributional NLL, Visual Funnels, UI Perturbations, WiserUI CA, Vendi/OmniBehavior, Cross-Surface Drift, and PPI++ Human Calibration)."
+version = "1.2.0"
+description = "HumanSim-Bench v1.2: Zero-circular-judge evaluation benchmark for simulated human app user models across Adult Web/Mobile (44 screens, 4 layers + PPI++) and Child / Age-7 iPad Learning Tracks (17 screens, --track adult|kids|all)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
