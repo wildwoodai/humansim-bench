@@ -344,14 +344,21 @@ class SimulatorArm:
         all_ids = prefix_ids + target_ids
         p_len, tot_len = len(prefix_ids), len(all_ids)
         inp = mx.array([all_ids], dtype=mx.int32)
-        out = self.model.language_model(inp, cache=None)
+        lm = getattr(self.model, "language_model", self.model)
+        try:
+            out = lm(inp, cache=None)
+        except TypeError:
+            out = lm(inp)
         logits = out.logits[0] if hasattr(out, "logits") else out[0]
 
         pred_logits = logits[p_len - 1 : tot_len - 1].astype(mx.float32)
         if use_bias and self.logit_bias:
-            tok_ids = mx.array(list(self.logit_bias.keys()), dtype=mx.int32)
-            penalties = mx.array(list(self.logit_bias.values()), dtype=mx.float32)
-            pred_logits = pred_logits.at[:, tok_ids].add(penalties)
+            vocab_sz = int(pred_logits.shape[-1])
+            valid_items = [(tid, pen) for tid, pen in self.logit_bias.items() if 0 <= tid < vocab_sz]
+            if valid_items:
+                tok_ids = mx.array([t for t, _ in valid_items], dtype=mx.int32)
+                penalties = mx.array([p for _, p in valid_items], dtype=mx.float32)
+                pred_logits = pred_logits.at[:, tok_ids].add(penalties)
 
         targets = mx.array(all_ids[p_len:tot_len], dtype=mx.int32)
         losses = nn.losses.cross_entropy(pred_logits, targets, reduction="none")
@@ -366,6 +373,87 @@ class SimulatorArm:
             "n_tokens": float(n_tok),
             "ppl": round(math.exp(min(20.0, nll_mean)), 3),
         }
+
+    def score_option_distribution(
+        self,
+        prefix_messages: list[dict[str, str]],
+        options: list[str],
+        *,
+        apply_logit_bias: bool = False,
+        max_seq_len: int = 768,
+    ) -> dict[str, float]:
+        """Compute exact next-token probability distribution over discrete option labels (A..E)."""
+        if self.dry_run or not options:
+            u = 1.0 / max(1, len(options))
+            return {o: round(u, 4) for o in options}
+        if self.spec.backend != "mlx":
+            # Remote HTTP API fallback: deterministic choice parse with 0.90 / 0.10 smoothing
+            prompt = "\n".join(f"{m['role']}: {m['content']}" for m in prefix_messages)
+            txt = self.raw_generate(prompt, temperature=0.0, max_tokens=8).strip().upper()
+            picked = next((o for o in options if re.search(rf"\b{re.escape(o)}\b", txt)), options[0])
+            base = 0.10 / max(1, len(options))
+            return {o: round(base + (0.90 if o == picked else 0.0), 6) for o in options}
+
+        self.ensure_loaded()
+        import mlx.core as mx
+        import mlx.nn as nn
+
+        tokenizer = getattr(self.processor, "tokenizer", self.processor)
+        try:
+            prefix_str = tokenizer.apply_chat_template(
+                prefix_messages,
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        except Exception:
+            prefix_str = "\n".join(f"{m['role']}: {m['content']}" for m in prefix_messages) + "\nassistant: "
+
+        prefix_ids = tokenizer.encode(prefix_str, add_special_tokens=False)
+        if len(prefix_ids) > max_seq_len:
+            prefix_ids = prefix_ids[-max_seq_len:]
+
+        inp = mx.array([prefix_ids], dtype=mx.int32)
+        lm = getattr(self.model, "language_model", self.model)
+        try:
+            out = lm(inp, cache=None)
+        except TypeError:
+            out = lm(inp)
+        logits = out.logits[0] if hasattr(out, "logits") else out[0]
+        last_logits = logits[-1].astype(mx.float32)
+        if apply_logit_bias and self.logit_bias:
+            vocab_sz = int(last_logits.shape[-1])
+            valid_items = [(tid, pen) for tid, pen in self.logit_bias.items() if 0 <= tid < vocab_sz]
+            if valid_items:
+                tok_ids = mx.array([t for t, _ in valid_items], dtype=mx.int32)
+                penalties = mx.array([p for _, p in valid_items], dtype=mx.float32)
+                last_logits = last_logits.at[tok_ids].add(penalties)
+
+        log_probs = nn.log_softmax(last_logits, axis=-1)
+        mx.eval(log_probs)
+        vocab_sz = int(log_probs.shape[-1])
+
+        opt_logp: list[float] = []
+        for opt in options:
+            cand_ids: set[int] = set()
+            for variant in (opt, f" {opt}", f"({opt}"):
+                ids = tokenizer.encode(variant, add_special_tokens=False)
+                if len(ids) == 1 and 0 <= ids[0] < vocab_sz:
+                    cand_ids.add(ids[0])
+            if not cand_ids:
+                ids = tokenizer.encode(opt, add_special_tokens=False)
+                if ids and 0 <= ids[0] < vocab_sz:
+                    cand_ids.add(ids[0])
+            if cand_ids:
+                vals = [float(log_probs[tid].item()) for tid in sorted(cand_ids)]
+                m = max(vals)
+                opt_logp.append(m + math.log(sum(math.exp(v - m) for v in vals)))
+            else:
+                opt_logp.append(-100.0)
+
+        m_all = max(opt_logp)
+        exps = [math.exp(v - m_all) for v in opt_logp]
+        denom = sum(exps) or 1.0
+        return {o: round(e / denom, 6) for o, e in zip(options, exps)}
 
     def _dry_run_actor_step(self, screenshot_path: str | None) -> dict[str, Any]:
         img_name = Path(screenshot_path).name if screenshot_path else ""

@@ -1,10 +1,11 @@
-# HumanSim-Bench v1.2
+# HumanSim-Bench v1.3
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](./pyproject.toml)
-[![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v3%2Fv4%20LoRA%20Soup-green)](https://github.com/wildwoodai/customer-simulator-vlm)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-wildwoodai%2Fhumansim--bench-yellow)](https://huggingface.co/datasets/wildwoodai/humansim-bench)
+[![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v4.2%20%2B%20Kids--v3.1-green)](https://github.com/wildwoodai/customer-simulator-vlm)
 
-**An open-source, zero-circular-judge benchmark for testing whether an AI model truly behaves like a real human app user — supporting both Adult Web/Mobile (`--track adult`, 44 screens) and Child / Age-7 iPad Learning Apps (`--track kids`, 17 pixel screens) in one unified package.**
+**An open-source, zero-circular-judge benchmark for testing whether an AI model truly behaves like a real human app user — spanning Adult Web/Mobile (`--track adult`, 44 pixel screens), Child / Age-7 iPad Learning Apps (`--track kids`, 17 pixel screens), and External Real-Human Anchors (`--track external`: `SimBench` population distributions + Kahneman-Tversky Prospect Theory framing + `RealUserSim` external human PPL) in one unified package.**
 
 ---
 
@@ -97,6 +98,33 @@ Run with `--track kids` (or `--track all` alongside the adult track without dist
 *Key empirical findings from `v1.2` Child Track:*
 1. **Why Adult VLMs Fail Child UX Testing:** Untuned 7B models and adult-tuned `CustomerVLM-v4.2` miss cramped `26×26 pt` corner buttons (`+0.000` delta) and fail to separate warm dot-counting hints from harsh red-`X` error screens (`HARSH_ERROR_INSENSITIVITY` red flag), while untuned models solve `37+48=85` effortlessly and adult LoRAs bleed `5.6%` adult SaaS phrasing.
 2. **Swap-In `CustomerVLM-Kids-v3.1 SWA` Solves All 7 Child-HCI Probes (`0` Red Flags):** Training a dedicated `154 MB` swap-in Age-7 LoRA on strictly zero-leakage disjoint iPad screens and fusing a lossless Same-Basin Exact QR-SVD SWA (`0.45·v3 + 0.55·v3.1`) lifted Reading-Ceiling Δ to **`+0.880`**, Harsh−Warm Hint Δ to a perfect **`+1.000`**, Tiny 28pt−Big 60pt Touch Δ to **`+0.850`**, Stretch-Math Humility to **`YES`**, Parental Gate Bounce to **`100%`**, Clean FPR to **`0.0%`**, Cosmetic Invariance $S_{\text{kids}}$ to **`1.00`**, Adult Bleed to **`0.0%`**, and Fake Baby-Talk to **`0.0%`** — all while leaving Adult `CustomerVLM-v4.2` completely untouched!
+
+### External Hugging Face Multimodal VLM Showdown (Adult + Kids Tracks)
+
+Apples-to-apples evaluation of 4 major open-weights Hugging Face multimodal VLMs (`mlx-community` 4-bit) vs. our promoted champions (full raw JSON: [`results/humansim_bench_v1_2_hf_external_showdown.json`](./results/humansim_bench_v1_2_hf_external_showdown.json)):
+
+| Model (`mlx-community` 4-bit) | Adult Red Flags *(0)* | OOD UX PPL *(↓)* | Defect F1 (`Rec/FPR`) | Jargon Δ *(↑)* | `Inter/Intra` *(↑)* | HF Abandon *(ref 72%)* | Session AUC *(`0.50`)* | Kids Red Flags *(0)* | Kids Read / Hint / Touch Δ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`CustomerVLM-v4.2` (Adult) / `Kids-v3.1 SWA` (Child)** | **✅ `0`** | **`4.88`** | **`0.80` (`67/0%`)** | **`+0.875`** | `1.08` | **`80%`** | **`0.686`** | **✅ `0`** | **`+0.88 / +1.00 / +0.85`** |
+| **ByteDance `UI-TARS-1.5-7B`** *(GUI Agent)* | `5` ❌ | `9.04` | `0.55` (`50/50%`) | `+0.492` | `1.03` | `50%` | `0.904` ❌ | `1` ❌ | `0.00 / +0.30 / 0.00` |
+| **H Company `Holo1-7B`** *(Web UI VLM)* | `8` ❌ | `12.71` | `0.29` (`17/0%`) | `0.000` ❌ | `1.24` | `10%` ❌ | `0.917` ❌ | `3` ❌ | `0.00 / +0.40 / 0.00` |
+| **`Qwen3-VL-8B-Instruct`** *(Next-Gen VLM)* | `4` ❌ | `12.77` | `0.67` (`50/0%`) | `0.000` ❌ | `1.52` | `30%` | `0.846` | `2` ❌ | `-0.13 / -0.36 / 0.00` |
+| **Google `Gemma-3-12B-IT`** *(12B VLM)* | `4` ❌ | `10.24` | `0.29` (`17/0%`) | `+0.367` | **`1.62`** | `10%` ❌ | `0.949` ❌ | `0` | `+0.38 / +0.36 / 0.00` |
+
+### New in `v1.3`: External Real-Human Humanness Anchor Track (`--track external` / `--track all`)
+
+To prevent overfitting to our own UI fixtures, `v1.3` adds [`suite_external_humanness.py`](./humansim_bench/suite_external_humanness.py) — streaming held-out, zero-circular-judge evaluation slices dynamically at eval time via `huggingface_hub` (never redistributing third-party non-MIT rows):
+
+1. **Population Distribution Fidelity ([`pitehu/SimBench`](https://huggingface.co/datasets/pitehu/SimBench)):** Exact next-token option probabilities across 30 stratified items from 5 real human studies (`Choices13k`, `OpinionQA`, `MoralMachine`, `OSPsychBig5`, `ChaosNLI`) scored via Total Variation Alignment (`1 - TV`), Jensen-Shannon Distance, and Entropy Ratio $H(P_{\text{sim}}) / H(P_{\text{human}})$ (flagging `POPULATION_MODE_COLLAPSE` when `< 0.20`).
+2. **Prospect Theory Framing Calibration ([`katsumasay/cog-bias-bench`](https://huggingface.co/datasets/katsumasay/cog-bias-bench), `CC-BY-4.0`):** 20 order-counterbalanced equal-EV Gain vs. Loss financial dilemmas measuring the Kahneman & Tversky Reflection Effect $\Delta = P(\text{Certain} \mid \text{Gain}) - P(\text{Certain} \mid \text{Loss})$.
+3. **External Real-Human User Speech Perplexity ([`Salesforce/RealUserSim`](https://huggingface.co/datasets/Salesforce/RealUserSim), `ODC-BY`):** Exact cross-entropy NLL & Perplexity masked strictly onto 24 unseen real multi-turn human customer utterances across e-commerce & travel/hospitality tasks.
+
+```bash
+# Run any single track or all three together:
+uv run humansim-bench --mlx-model /path/to/model --track adult|kids|external|all --output results/run.json
+```
+
+Dataset viewer & downloadable MIT pixel screens + leaderboards on Hugging Face: **[`wildwoodai/humansim-bench`](https://huggingface.co/datasets/wildwoodai/humansim-bench)**!
 
 ---
 

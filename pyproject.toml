@@ -1,7 +1,7 @@
 [project]
 name = "humansim-bench"
-version = "1.2.0"
-description = "HumanSim-Bench v1.2: Zero-circular-judge evaluation benchmark for simulated human app user models across Adult Web/Mobile (44 screens, 4 layers + PPI++) and Child / Age-7 iPad Learning Tracks (17 screens, --track adult|kids|all)."
+version = "1.3.0"
+description = "HumanSim-Bench v1.3: Zero-circular-judge evaluation benchmark for simulated human app user models across Adult Web/Mobile (44 screens, 4 layers + PPI++), Child / Age-7 iPad (17 screens), and External Real-Human Anchors (SimBench + Prospect Theory + RealUserSim via --track adult|kids|external|all)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -9,6 +9,7 @@ dependencies = [
   "numpy>=1.26.0",
   "scipy>=1.13.0",
   "pillow>=11.0.0",
+  "huggingface-hub>=0.25.0",
 ]
 
 [project.optional-dependencies]

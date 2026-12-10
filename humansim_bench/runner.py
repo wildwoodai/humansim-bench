@@ -26,6 +26,7 @@ from typing import Any
 from .adapters import ArmSpec, SimulatorArm
 from .kids_fixtures import ensure_kids_fixtures
 from .ppi_calibration import run_layer4_readiness_check
+from .suite_external_humanness import run_external_humanness_suite
 from .suite_kids import run_kids_suite
 from .suite_likelihood import run_likelihood_suite
 from .suite_perturbations import run_perturbations_suite
@@ -163,15 +164,17 @@ def run_arm(
     telemetry_file: str | None = None,
     quick: bool = False,
     track: str = "adult",
+    offline: bool = False,
 ) -> dict[str, Any]:
     t_start = time.perf_counter()
     run_adult = track in ("adult", "all")
     run_kids = track in ("kids", "all")
+    run_external = track in ("external", "all")
     fixtures = ensure_all_fixtures(force=False) if run_adult else {}
     kids_fixtures = ensure_kids_fixtures(force=False) if run_kids else {}
     arm = SimulatorArm(spec, dry_run=dry_run)
 
-    print(f"\n[{spec.arm_id}] Starting HumanSim-Bench v1.2 (track={track}): {spec.label}", flush=True)
+    print(f"\n[{spec.arm_id}] Starting HumanSim-Bench v1.3 (track={track}): {spec.label}", flush=True)
     lik = l1 = l2 = l3 = None
     if run_adult:
         lik = run_likelihood_suite(
@@ -187,6 +190,7 @@ def run_arm(
         l3 = run_variance_and_cross_surface_suite(arm, fixtures, seeds_per_persona=2 if quick else 4)
 
     kids_res = run_kids_suite(arm, kids_fixtures) if run_kids else None
+    ext_res = run_external_humanness_suite(arm, quick=quick, offline=offline) if run_external else None
 
     arm_res: dict[str, Any] = {
         "track": track,
@@ -213,18 +217,21 @@ def run_arm(
         arm_res["scorecard"] = compile_arm_scorecard(arm_res)
     if run_kids and kids_res is not None:
         arm_res["kids_age7_ipad"] = kids_res
+    if run_external and ext_res is not None:
+        arm_res["external_real_human"] = ext_res
     arm.unload()
     return arm_res
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run HumanSim-Bench v1.2 against any VLM user simulator")
+    parser = argparse.ArgumentParser(description="Run HumanSim-Bench v1.3 against any VLM user simulator")
     parser.add_argument(
         "--track",
-        choices=["adult", "kids", "all"],
+        choices=["adult", "kids", "external", "all"],
         default="adult",
-        help="Evaluation track: 'adult' (default 44-screen web/mobile), 'kids' (Age-7 iPad track), or 'all' (both).",
+        help="Evaluation track: 'adult' (44-screen web/mobile), 'kids' (Age-7 iPad), 'external' (SimBench + CogBias + RealUserSim), or 'all'.",
     )
+    parser.add_argument("--offline", action="store_true", help="Use only locally cached Hugging Face files for external track")
     parser.add_argument("--dry-run", action="store_true", help="Fast zero-GPU dry run verifying the entire pipeline")
     parser.add_argument("--mlx-model", default=None, help="Local Apple Silicon MLX model path or Hugging Face ID")
     parser.add_argument("--openai-base-url", default=None, help="OpenAI-compatible Vision HTTP API base URL (e.g. Ollama, vLLM, OpenAI)")
@@ -271,10 +278,11 @@ def main() -> None:
         telemetry_file=args.telemetry_file,
         quick=args.quick,
         track=args.track,
+        offline=args.offline,
     )
     bundle = {
         "benchmark": "HumanSim-Bench",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "track": args.track,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "arms": {spec.arm_id: res},
@@ -286,7 +294,9 @@ def main() -> None:
         print(json.dumps(res["scorecard"], indent=2))
     if "kids_age7_ipad" in res:
         print(json.dumps(res["kids_age7_ipad"]["scorecard"], indent=2))
-    print(f"\nSaved HumanSim-Bench v1.2 report to: {out_p}")
+    if "external_real_human" in res:
+        print(json.dumps(res["external_real_human"]["scorecard"], indent=2))
+    print(f"\nSaved HumanSim-Bench v1.3 report to: {out_p}")
 
 
 if __name__ == "__main__":

@@ -48,3 +48,9 @@
 - **Lukauskas & Šarkauskaitė** (arXiv:2608.14606) & **Suchecki & Florès** (arXiv:2611.27449): Leave-One-Out **Session Discriminator ROC-AUC** and psychometric over-determination audits.
 - **Namazova et al.** (arXiv:2508.07887) & **Ziaei** (arXiv:2609.25760): Predictive-vs-generative schism (*Centaur* open-loop rollouts) and **Dispersion Retention ($\sigma_r$)** collapse under SFT/DPO/GRPO.
 - **Kang et al.** (*Tandem Models*, arXiv:2609.22607), **Armstrong & Mindermann** (2017), and **Skalse & Abate** (2024): Structural roadmap for bounded-rationality simulation without IRL non-identifiability or consensus collapse.
+
+### External Real-Human Anchors (`v1.3` — Streamed Dynamically at Eval Time, Zero Redistribution)
+- **Hu & Collier** (*SimBench*, [`pitehu/SimBench`](https://huggingface.co/datasets/pitehu/SimBench), `CC-BY-NC-SA-4.0`): Empirical human population response distributions across 20 datasets (`Choices13k`, `OpinionQA`, `MoralMachine`, `OSPsychBig5`, `ChaosNLI`).
+- **Kahneman & Tversky** (1979) & **Katsumasay** ([`katsumasay/cog-bias-bench`](https://huggingface.co/datasets/katsumasay/cog-bias-bench), `CC-BY-4.0`): Paired equal-EV Gain vs. Loss Prospect Theory financial framing tasks.
+- **Salesforce AI Research** ([`Salesforce/RealUserSim`](https://huggingface.co/datasets/Salesforce/RealUserSim), `ODC-BY`): Multi-turn real human user utterances across e-commerce and travel/hospitality tasks used strictly for zero-judge external OOD human speech perplexity.
+- **Hourcade** (*Child-Computer Interaction*) & **Anthony, Brown, Nias, Tate & Mohan** (CHI / IDC): Empirical child touch-target ergonomics (`60×60 pt` floor, touch scatter, sloppy drag forgiveness) grounding the `v1.2` Age-7 iPad Track.
