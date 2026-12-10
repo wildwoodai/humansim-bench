@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](./pyproject.toml)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-wildwoodai%2Fhumansim--bench-yellow)](https://huggingface.co/datasets/wildwoodai/humansim-bench)
-[![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v4.2%20%2B%20Kids--v3.1-green)](https://github.com/wildwoodai/customer-simulator-vlm)
+[![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v4.5--GRPO%20%2B%20Kids--v3.1-green)](https://github.com/wildwoodai/customer-simulator-vlm)
 
 **An open-source, zero-circular-judge benchmark for testing whether an AI model truly behaves like a real human app user — spanning Adult Web/Mobile (`--track adult`, 44 pixel screens), Child / Age-7 iPad Learning Apps (`--track kids`, 17 pixel screens), and External Real-Human Anchors (`--track external`: `SimBench` population distributions + Kahneman-Tversky Prospect Theory framing + `RealUserSim` external human PPL) in one unified package.**
 
@@ -55,7 +55,8 @@ Reference scores across all 7 iterations of our companion project [**`customer-s
 | **`CustomerVLM-v2` + SITAlign** *(fused 4-bit)* | `5.45` | `83%` *(F1 `0.71`)* | `+0.54` | `17%` vs `4%` | `100%` | ✅ `0%` | ✅ `0` | `0.639` |
 | **`CustomerVLM-v3.9b` QR-SVD Soup** *(lossless 154 MB LoRA)* | **`4.83` (#1)** | **`83%/0%` (F1 `0.91`)** | `+0.58` | ✅ `0` Red Flags | **`100%`** | **✅ `0%`** | **✅ `0`** | `0.569` |
 | **`CustomerVLM-v3.15e` QR-SVD Soup** *(lossless 154 MB LoRA)* | `4.95` | **`100%/0%` (F1 `1.00` #1)** | `+0.45` | ✅ `0` Red Flags | **`100%`** | **✅ `0%`** | **✅ `0`** | `0.528` |
-| **`CustomerVLM-v4.2` Grand Soup** *(Recommended, lossless 154 MB LoRA)* | **`4.88`** | `67%/0%` *(F1 `0.80`, `0%` Clean FPR)* | **`+0.88` (#1)** | **✅ `0` Red Flags** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | `0.569` |
+| **`CustomerVLM-v4.2` Grand Soup** *(lossless 154 MB LoRA)* | **`4.88`** | `67%/0%` *(F1 `0.80`, `0%` Clean FPR)* | **`+0.88` (#1)** | **✅ `0` Red Flags** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | `0.569` |
+| **`CustomerVLM-v4.5-GRPO` (Promoted Champion)** *(On-Policy VLM Dr.GRPO, 154 MB LoRA)* | **`4.96`** | **`83%/0%` (F1 `0.91`)** | `+0.76` | **✅ `0` Red Flags** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | **`0.639` (#1)** |
 
 *Want the Antigravity plugin and lossless `154 MB` rank-32 LoRA adapter? See [`wildwoodai/customer-simulator-vlm`](https://github.com/wildwoodai/customer-simulator-vlm).*
 
@@ -73,7 +74,8 @@ Full raw JSONs: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_b
 | **`CustomerVLM-v3.9b` QR-SVD Soup** *(lossless LoRA)* | **✅ `0`** | `1.09` | `0.250` | `0.763` | `+0.790` | **✅ `-0.117`** *(0.90 real)* | **✅ `1.00`** | **✅ `10.0%`** |
 | **`CustomerVLM-v3.13b` QR-SVD Soup** *(lossless LoRA)* | **✅ `0`** | `1.10` | `0.333` | **✅ `0.526`** | **✅ `+0.893` (#1)** | **✅ `-0.250`** *(0.93 real)* | **✅ `1.00`** | `20.0%` |
 | **`CustomerVLM-v3.15e` QR-SVD Soup** *(lossless LoRA)* | **✅ `0`** | `1.10` | **✅ `0.538` (#1)** | **✅ `0.583`** | `+0.713` | ✅ `+0.033` *(0.93 real)* | **✅ `1.00`** | **✅ `10.0%`** |
-| **`CustomerVLM-v4.2` Grand Soup** *(Recommended)* | **✅ `0`** | `1.09` | `0.429` | `0.686` | **✅ `+0.844`** | **✅ `-0.133`** *(0.90 real)* | **✅ `1.00`** | **✅ `10.0%`** |
+| **`CustomerVLM-v4.2` Grand Soup** *(pre-RL)* | **✅ `0`** | `1.09` | `0.429` | `0.686` | **✅ `+0.844`** | **✅ `-0.133`** *(0.90 real)* | **✅ `1.00`** | **✅ `10.0%`** |
+| **`CustomerVLM-v4.5-GRPO` (Promoted Champion)** | **✅ `0`** | **`1.05` (#1)** | `0.333` | **✅ `0.545` (#1)** | **✅ `+0.802`** | **✅ `-0.217` (#1)** | **✅ `1.00`** | **✅ `10.0%`** |
 
 ### Key Scientific Findings Uncovered by `HumanSim-Bench v1.1`
 
@@ -103,21 +105,27 @@ Run with `--track kids` (or `--track all` alongside the adult track without dist
 
 Apples-to-apples evaluation of 4 major open-weights Hugging Face multimodal VLMs (`mlx-community` 4-bit) vs. our promoted champions (full raw JSON: [`results/humansim_bench_v1_2_hf_external_showdown.json`](./results/humansim_bench_v1_2_hf_external_showdown.json)):
 
-| Model (`mlx-community` 4-bit) | Adult Red Flags *(0)* | OOD UX PPL *(↓)* | Defect F1 (`Rec/FPR`) | Jargon Δ *(↑)* | `Inter/Intra` *(↑)* | HF Abandon *(ref 72%)* | Session AUC *(`0.50`)* | Kids Red Flags *(0)* | Kids Read / Hint / Touch Δ |
+| Model (`mlx-community` 4-bit) | Adult Red Flags *(0)* | OOD UX PPL *(↓)* | Defect F1 (`Rec/FPR`) | Jargon Δ *(↑)* | Vendi / `Inter/Intra` | Clickstream Lev *(↑)* | Session AUC *(`0.50`)* | Kids Red Flags *(0)* | Kids Read / Hint / Touch Δ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`CustomerVLM-v4.2` (Adult) / `Kids-v3.1 SWA` (Child)** | **✅ `0`** | **`4.88`** | **`0.80` (`67/0%`)** | **`+0.875`** | `1.08` | **`80%`** | **`0.686`** | **✅ `0`** | **`+0.88 / +1.00 / +0.85`** |
-| **ByteDance `UI-TARS-1.5-7B`** *(GUI Agent)* | `5` ❌ | `9.04` | `0.55` (`50/50%`) | `+0.492` | `1.03` | `50%` | `0.904` ❌ | `1` ❌ | `0.00 / +0.30 / 0.00` |
-| **H Company `Holo1-7B`** *(Web UI VLM)* | `8` ❌ | `12.71` | `0.29` (`17/0%`) | `0.000` ❌ | `1.24` | `10%` ❌ | `0.917` ❌ | `3` ❌ | `0.00 / +0.40 / 0.00` |
-| **`Qwen3-VL-8B-Instruct`** *(Next-Gen VLM)* | `4` ❌ | `12.77` | `0.67` (`50/0%`) | `0.000` ❌ | `1.52` | `30%` | `0.846` | `2` ❌ | `-0.13 / -0.36 / 0.00` |
-| **Google `Gemma-3-12B-IT`** *(12B VLM)* | `4` ❌ | `10.24` | `0.29` (`17/0%`) | `+0.367` | **`1.62`** | `10%` ❌ | `0.949` ❌ | `0` | `+0.38 / +0.36 / 0.00` |
+| **`CustomerVLM-v4.5-GRPO` / `Kids-v3.1 SWA` (Promoted)** | **✅ `0`** | **`4.96`** | **`0.91` (`83/0%`)** | `+0.758` | **`10.67`** / `1.05` | **`0.639`** | **`0.545`** | **✅ `0`** | **`+0.88 / +1.00 / +0.85`** |
+| **`CustomerVLM-v4.2` (pre-RL Soup)** | **✅ `0`** | **`4.88`** | `0.80` (`67/0%`) | **`+0.875`** | `10.06` / `1.08` | `0.569` | `0.686` | `1` ❌ *(adult)* | `+0.48 / 0.00 / 0.00` |
+| **ByteDance `UI-TARS-1.5-7B`** *(GUI Agent)* | `5` ❌ | `9.04` | `0.55` (`50/50%`) | `+0.492` | `10.35` / `1.03` | `0.458` | `0.904` ❌ | `1` ❌ | `0.00 / +0.30 / 0.00` |
+| **H Company `Holo1-7B`** *(Web UI VLM)* | `8` ❌ | `12.71` | `0.29` (`17/0%`) | `0.000` ❌ | `9.04` / `1.24` | `0.319` | `0.917` ❌ | `3` ❌ | `0.00 / +0.40 / 0.00` |
+| **`Qwen3-VL-8B-Instruct`** *(Next-Gen VLM)* | `4` ❌ | `12.77` | `0.67` (`50/0%`) | `0.000` ❌ | `7.54` / `1.52` | `0.514` | `0.846` | `2` ❌ | `-0.13 / -0.36 / 0.00` |
+| **Google `Gemma-3-12B-IT`** *(12B VLM)* | `4` ❌ | `10.24` | `0.29` (`17/0%`) | `+0.367` | `8.09` / **`1.62`** | `0.556` | `0.949` ❌ | `0` | `+0.38 / +0.36 / 0.00` |
 
 ### New in `v1.3`: External Real-Human Humanness Anchor Track (`--track external` / `--track all`)
 
-To prevent overfitting to our own UI fixtures, `v1.3` adds [`suite_external_humanness.py`](./humansim_bench/suite_external_humanness.py) — streaming held-out, zero-circular-judge evaluation slices dynamically at eval time via `huggingface_hub` (never redistributing third-party non-MIT rows):
+To prevent overfitting to our own UI fixtures, `v1.3` adds [`suite_external_humanness.py`](./humansim_bench/suite_external_humanness.py) — streaming held-out, zero-circular-judge evaluation slices dynamically at eval time via `huggingface_hub` (never redistributing third-party non-MIT rows). Full live JSON: [`results/humansim_bench_v1_3_external_showdown.json`](./results/humansim_bench_v1_3_external_showdown.json).
 
-1. **Population Distribution Fidelity ([`pitehu/SimBench`](https://huggingface.co/datasets/pitehu/SimBench)):** Exact next-token option probabilities across 30 stratified items from 5 real human studies (`Choices13k`, `OpinionQA`, `MoralMachine`, `OSPsychBig5`, `ChaosNLI`) scored via Total Variation Alignment (`1 - TV`), Jensen-Shannon Distance, and Entropy Ratio $H(P_{\text{sim}}) / H(P_{\text{human}})$ (flagging `POPULATION_MODE_COLLAPSE` when `< 0.20`).
-2. **Prospect Theory Framing Calibration ([`katsumasay/cog-bias-bench`](https://huggingface.co/datasets/katsumasay/cog-bias-bench), `CC-BY-4.0`):** 20 order-counterbalanced equal-EV Gain vs. Loss financial dilemmas measuring the Kahneman & Tversky Reflection Effect $\Delta = P(\text{Certain} \mid \text{Gain}) - P(\text{Certain} \mid \text{Loss})$.
-3. **External Real-Human User Speech Perplexity ([`Salesforce/RealUserSim`](https://huggingface.co/datasets/Salesforce/RealUserSim), `ODC-BY`):** Exact cross-entropy NLL & Perplexity masked strictly onto 24 unseen real multi-turn human customer utterances across e-commerce & travel/hospitality tasks.
+| Model | External Red Flags *(0)* | SimBench Pop TV Alignment *(↑)* | SimBench JS *(↓)* | SimBench Entropy Ratio *(`1.0` = human)* | Prospect Theory Framing Δ *(Gain−Loss)* | `RealUserSim` External Human PPL *(↓)* |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`CustomerVLM-v4.5-GRPO` (Promoted)** | **✅ `0`** | `0.747` | `0.251` | **`1.022`** | `-0.008` | **`15.62` (#1)** |
+| **`CustomerVLM-v4.2` (pre-RL)** | **✅ `0`** | `0.747` | `0.251` | **`1.021`** | `-0.009` | `15.64` |
+| **ByteDance `UI-TARS-1.5-7B`** | `1` ❌ | **`0.771`** | **`0.233`** | `1.105` | `+0.001` | `18.71` ❌ |
+| **H Company `Holo1-7B`** | `1` ❌ | `0.669` | `0.329` | `0.808` | `-0.036` | `31.33` ❌ |
+| **`Qwen3-VL-8B-Instruct`** | `3` ❌ | `0.549` | `0.493` | `0.117` ❌ *(collapse)* | `-0.151` ❌ | `84.51` ❌ |
+| **Google `Gemma-3-12B-IT`** | `2` ❌ | `0.542` | `0.479` | `0.218` | `-0.338` ❌ *(inverted)* | `212.16` ❌ |
 
 ```bash
 # Run any single track or all three together:
