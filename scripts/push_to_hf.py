@@ -145,12 +145,19 @@ def export_and_push(repo_id: str, *, push: bool = True, private: bool = False) -
             for row in kids_meta:
                 f.write(json.dumps(row) + "\n")
 
-        # 3. Human anchor template, results JSONs, LICENSE, CREDITS, HF Dataset Card README
+        # 3. Human anchor template, results JSONs, docs/charts/*.png, LICENSE, CREDITS, HF Dataset Card README
         shutil.copy2(REPO_ROOT / "humansim_bench" / "human_anchor_template.jsonl", stage / "human_anchor_template.jsonl")
         shutil.copy2(REPO_ROOT / "LICENSE", stage / "LICENSE")
         shutil.copy2(REPO_ROOT / "CREDITS.md", stage / "CREDITS.md")
         for jf in sorted(RESULTS_DIR.glob("*.json")):
             shutil.copy2(jf, res_out / jf.name)
+
+        charts_src = REPO_ROOT / "docs" / "charts"
+        if charts_src.exists():
+            charts_out = stage / "docs" / "charts"
+            charts_out.mkdir(parents=True, exist_ok=True)
+            for cpng in sorted(charts_src.glob("*.png")):
+                shutil.copy2(cpng, charts_out / cpng.name)
 
         readme_src = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         (stage / "README.md").write_text(_build_hf_readme(readme_src), encoding="utf-8")

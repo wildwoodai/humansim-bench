@@ -2,10 +2,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](./pyproject.toml)
-[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-wildwoodai%2Fhumansim--bench-yellow)](https://huggingface.co/datasets/wildwoodai/humansim-bench)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face%20Dataset-wildwoodai%2Fhumansim--bench-yellow)](https://huggingface.co/datasets/wildwoodai/humansim-bench)
+[![Hugging Face Model](https://img.shields.io/badge/Hugging%20Face%20Model-wildwoodai%2Fcustomer--simulator--vlm-orange)](https://huggingface.co/wildwoodai/customer-simulator-vlm)
 [![Companion Model & Plugin](https://img.shields.io/badge/Plugin%20%26%20Model-CustomerVLM--v4.5--GRPO%20%2B%20Kids--v3.1-green)](https://github.com/wildwoodai/customer-simulator-vlm)
 
 **An open-source, zero-circular-judge benchmark for testing whether an AI model truly behaves like a real human app user — spanning Adult Web/Mobile (`--track adult`, 44 pixel screens), Child / Age-7 iPad Learning Apps (`--track kids`, 17 pixel screens), and External Real-Human Anchors (`--track external`: `SimBench` population distributions + Kahneman-Tversky Prospect Theory framing + `RealUserSim` external human PPL) in one unified package.**
+
+![CustomerVLM-v4.5-GRPO & Kids-v3.1 SWA vs. Open-Weights VLMs](./docs/charts/chart_01_overview_vs_competitors.png)
 
 ---
 
@@ -42,6 +45,8 @@ Every score in `HumanSim-Bench` is **objective, deterministic, statistical, or h
 
 ## Easy-to-Read Baseline Leaderboard (7 Versions Tested Apples-to-Apples)
 
+![Training Evolution: Base Qwen2.5-VL-7B to QR-SVD Soup to Multimodal Dr.GRPO](./docs/charts/chart_05_training_evolution_grpo.png)
+
 Reference scores across all 7 iterations of our companion project [**`customer-simulator-vlm`**](https://github.com/wildwoodai/customer-simulator-vlm) running on `Qwen2.5-VL-7B-Instruct-4bit` (full raw JSON: [`results/baseline_7arm_leaderboard.json`](./results/baseline_7arm_leaderboard.json)):
 
 | Simulator Version | Sounds Like a Real Person? *(Unseen Human PPL — lower is better)* | Catches Planted Visual UI Bugs? *(Recall / F1)* | Notices Confusing Tech Jargon? *(Jargon − Plain Δ — higher is better)* | Realistic Self-Blame? *(Self vs. System)* | Clean Action Format? | Zero AI / UX Buzzwords? | Zero Weird Language or 3rd-Person Glitches? | Clickstream Match *(↑)* |
@@ -58,9 +63,11 @@ Reference scores across all 7 iterations of our companion project [**`customer-s
 | **`CustomerVLM-v4.2` Grand Soup** *(lossless 154 MB LoRA)* | **`4.88`** | `67%/0%` *(F1 `0.80`, `0%` Clean FPR)* | **`+0.88` (#1)** | **✅ `0` Red Flags** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | `0.569` |
 | **`CustomerVLM-v4.5-GRPO` (Promoted Champion)** *(On-Policy VLM Dr.GRPO, 154 MB LoRA)* | **`4.96`** | **`83%/0%` (F1 `0.91`)** | `+0.76` | **✅ `0` Red Flags** | **`100%` (#1)** | **✅ `0%` (#1)** | **✅ `0` (#1)** | **`0.639` (#1)** |
 
-*Want the Antigravity plugin and lossless `154 MB` rank-32 LoRA adapter? See [`wildwoodai/customer-simulator-vlm`](https://github.com/wildwoodai/customer-simulator-vlm).*
+*Want the Antigravity plugin and lossless `154 MB` rank-32 swap-in LoRA adapters? See [GitHub (`wildwoodai/customer-simulator-vlm`)](https://github.com/wildwoodai/customer-simulator-vlm) and [Hugging Face (`wildwoodai/customer-simulator-vlm`)](https://huggingface.co/wildwoodai/customer-simulator-vlm).*
 
 ### `v1.1` Deep Diagnostics: Trajectory Fidelity, Parametric Leakage & Cosmetic Invariance
+
+![Adult 44-Screen Track Deep Dive: Precision, Jargon, Stability & Fidelity](./docs/charts/chart_02_adult_deep_dive.png)
 
 Full raw JSONs: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_bench_v1_1_probes.json) · [`results/humansim_bench_v3_9b_soup.json`](./results/humansim_bench_v3_9b_soup.json) · [`results/humansim_bench_v3_13b_soup.json`](./results/humansim_bench_v3_13b_soup.json) · [`results/humansim_bench_v3_15e_soup.json`](./results/humansim_bench_v3_15e_soup.json) · [`results/humansim_bench_v4_2_champion.json`](./results/humansim_bench_v4_2_champion.json)
 
@@ -85,6 +92,8 @@ Full raw JSONs: [`results/humansim_bench_v1_1_probes.json`](./results/humansim_b
 4. **Persona-Anxiety Shortcut & Opener-Token Collision:** Conditioning older cautious personas heavily on trap screens caused `"Oh "` opener-token collision that triggered false panic on plain screens — fixed via balanced clean/trap persona exposure and disjoint clean-vs-trap opener gates.
 
 ### New in `v1.2`: Child / Age-7 iPad Track (`--track kids`, 17 Pixel iPad Screens)
+
+![Child / Age-7 iPad Track: Training Evolution & 5-Model Showdown](./docs/charts/chart_03_kids_ipad_track.png)
 
 Run with `--track kids` (or `--track all` alongside the adult track without distorting adult leaderboard scores). Full raw JSON: [`results/humansim_bench_v1_2_kids_champion.json`](./results/humansim_bench_v1_2_kids_champion.json).
 
@@ -115,6 +124,8 @@ Apples-to-apples evaluation of 4 major open-weights Hugging Face multimodal VLMs
 | **Google `Gemma-3-12B-IT`** *(12B VLM)* | `4` ❌ | `10.24` | `0.29` (`17/0%`) | `+0.367` | `8.09` / **`1.62`** | `0.556` | `0.949` ❌ | `0` | `+0.38 / +0.36 / 0.00` |
 
 ### New in `v1.3`: External Real-Human Humanness Anchor Track (`--track external` / `--track all`)
+
+![Track 3: External Real-Human Anchors (RealUserSim, SimBench, CogBias)](./docs/charts/chart_04_external_real_human_anchors.png)
 
 To prevent overfitting to our own UI fixtures, `v1.3` adds [`suite_external_humanness.py`](./humansim_bench/suite_external_humanness.py) — streaming held-out, zero-circular-judge evaluation slices dynamically at eval time via `huggingface_hub` (never redistributing third-party non-MIT rows). Full live JSON: [`results/humansim_bench_v1_3_external_showdown.json`](./results/humansim_bench_v1_3_external_showdown.json).
 
